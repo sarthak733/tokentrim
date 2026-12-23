@@ -280,7 +280,18 @@ export function analyzeWorkloadLine(
     (line.requestsPerMonth * line.avgOutputTokens) / TOKENS_PER_MILLION;
 
   const isCurrentDeepSeek = Boolean(currentModel.offPeakRates);
+  const currentTier = getModelTierForTask(currentModel.id, line.taskType, tiers);
   const notes: string[] = [];
+
+  if (
+    line.qualityRequirement === "must_stay_frontier" &&
+    currentTier !== undefined &&
+    currentTier !== "frontier"
+  ) {
+    notes.push(
+      `Your current model (${currentModel.displayName}) is classified as ${currentTier} tier, below must_stay_frontier. No downgrade to a lower tier is recommended; qualified frontier options are listed for comparison.`,
+    );
+  }
 
   // Build candidate comparisons (uncached list price) for downgrade & top-3 table.
   // DeepSeek target uses peak prices when switching in; same-model uses off-peak for both.

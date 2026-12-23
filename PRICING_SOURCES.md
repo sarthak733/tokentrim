@@ -112,9 +112,9 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 
 - **Provider-wide Batch API policy:** Official Together AI docs state most serverless models support asynchronous batch jobs (`/v1/chat/completions`, 24-hour best-effort completion window), **but the 50% batch discount applies only to selected serverless models** (docs cite `openai/whisper-large-v3` and `nvidia/parakeet-tdt-0.6b-v3` as examples); **models not explicitly listed on the discount tier run at standard serverless rates** — https://docs.together.ai/docs/batch-inference — checked 2026-12-23
 - **Provider-wide Prompt Caching policy:** Automatic, prefix-based prompt caching applies only to supported serverless models that explicitly publish a cached-input price column in the catalog (no special headers or write surcharge documented) — https://docs.together.ai/docs/prompt-caching — checked 2026-12-23
-- **Flagship** — Kimi K3 (`moonshotai/Kimi-K3`): input $3.00 / output $15.00 per 1M tokens (serverless, US-only inference) — https://docs.together.ai/docs/serverless-models — checked 2026-12-23
-  - Prompt caching (automatic prefix-based): read $0.30 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-23
-  - Batch API: TODO — `moonshotai/Kimi-K3` is not explicitly confirmed on Together AI's 50% batch discount list; **engine treats batch saving as $0** (runs at standard serverless rates unless verified on discount tier) — https://docs.together.ai/docs/batch-inference — checked 2026-12-23
+- **Flagship** — Kimi K3.1 Pro (`moonshotai/Kimi-K3.1-Pro`): input $2.00 / output $10.00 per 1M tokens (serverless, 1,048,576 context) — https://docs.together.ai/docs/serverless/models — checked 2026-12-23
+  - Prompt caching (automatic prefix-based): read $0.20 per 1M tokens — https://docs.together.ai/docs/serverless/models — checked 2026-12-23
+  - Batch API: TODO — `moonshotai/Kimi-K3.1-Pro` is not explicitly confirmed on Together AI's 50% batch discount list; **engine treats batch saving as $0** (runs at standard serverless rates unless verified on discount tier) — https://docs.together.ai/docs/batch-inference — checked 2026-12-23
 - **Mid** — GLM-5.3 (`zai-org/GLM-5.3`): input $1.26 / output $3.96 per 1M tokens (serverless, 1M context) — https://docs.together.ai/docs/serverless-models — checked 2026-12-23 *(replaces `deepseek-ai/DeepSeek-V4.1-Flash` to avoid repeating DeepSeek)*
   - Prompt caching (automatic prefix-based): read $0.234 per 1M tokens — https://docs.together.ai/docs/serverless-models — checked 2026-12-23
   - Batch API: TODO — `zai-org/GLM-5.3` is not explicitly confirmed on Together AI's 50% batch discount list; **engine treats batch saving as $0** — https://docs.together.ai/docs/batch-inference — checked 2026-12-23
@@ -132,7 +132,7 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 
 1. **Google (`ai.google.dev/gemini-api/docs/pricing`):** Confirm exact per-model Batch API rows for `gemini-4-carbon` and `gemini-3.5-flash-lite`; confirm whether `gemini-3.5-flash-lite` has any cache-write surcharge; re-verify Gemini 4 cache-write rate after Jan 12, 2027 (announced 1.25x base input).
 2. **Mistral (`mistral.ai/pricing`):** Confirm whether `mistral-small-4-0-26-03` and `ministral-3b-2512` publish a cached-input rate (10% of input); confirm whether prompt caching stacks inside Batch API jobs.
-3. **Together AI (`docs.together.ai/docs/serverless-models` & `docs.together.ai/docs/batch-inference`):** Confirm whether `moonshotai/Kimi-K3`, `zai-org/GLM-5.3`, or `Qwen/Qwen3.5-9B` are on the 50% batch discount tier (unlisted models run at standard serverless rates); confirm whether `Qwen/Qwen3.5-9B` lists a cached-input price column.
+3. **Together AI (`docs.together.ai/docs/serverless/models` & `docs.together.ai/docs/batch-inference`):** Confirm whether `moonshotai/Kimi-K3.1-Pro`, `zai-org/GLM-5.3`, or `Qwen/Qwen3.5-9B` are on the 50% batch discount tier (unlisted models run at standard serverless rates). *(Note: `Qwen/Qwen3.5-9B` cached-input column confirmed `-` / unavailable on the live serverless catalog.)*
 
 ---
 

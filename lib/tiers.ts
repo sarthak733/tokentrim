@@ -126,8 +126,8 @@ export const MODEL_TIERS: readonly ModelTierEntry[] = [
   // Mistral AI
   {
     modelId: "mistral-large-4-0",
-    tiersByTask: uniformTiers("frontier"),
-    sourceUrl: "https://docs.mistral.ai/models/mistral-large-4-0",
+    tiersByTask: uniformTiers("mid"),
+    sourceUrl: "https://artificialanalysis.ai/leaderboards/models",
   },
   {
     modelId: "mistral-small-4-0-26-03",
@@ -143,39 +143,25 @@ export const MODEL_TIERS: readonly ModelTierEntry[] = [
   // DeepSeek
   {
     modelId: "deepseek-v4-pro",
-    tiersByTask: uniformTiers("frontier"),
-    sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
+    tiersByTask: uniformTiers("mid"),
+    sourceUrl: "https://artificialanalysis.ai/models/deepseek-v4-pro",
   },
   {
     modelId: "deepseek-flash",
-    tiersByTask: {
-      chat: "mid",
-      classification_extraction: "mid",
-      summarisation: "mid",
-      code_generation: "mid",
-      rag_qa: "mid",
-      agentic_multi_step: "small",
-    },
-    sourceUrl: "https://api-docs.deepseek.com/quick_start/pricing/",
+    tiersByTask: uniformTiers("mid"),
+    sourceUrl: "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
   },
 
   // Together AI (Hosted Open-Weight)
   {
-    modelId: "moonshotai/Kimi-K3",
-    tiersByTask: uniformTiers("frontier"),
-    sourceUrl: "https://docs.together.ai/docs/serverless/models",
+    modelId: "moonshotai/Kimi-K3.1-Pro",
+    tiersByTask: uniformTiers("mid"),
+    sourceUrl: "https://artificialanalysis.ai/models/kimi-k3-1-pro",
   },
   {
     modelId: "zai-org/GLM-5.3",
-    tiersByTask: {
-      chat: "mid",
-      classification_extraction: "mid",
-      summarisation: "mid",
-      code_generation: "frontier",
-      rag_qa: "mid",
-      agentic_multi_step: "frontier",
-    },
-    sourceUrl: "https://docs.together.ai/docs/inference/recommended-models",
+    tiersByTask: uniformTiers("mid"),
+    sourceUrl: "https://artificialanalysis.ai/models/glm-5-3",
   },
   {
     modelId: "Qwen/Qwen3.5-9B",

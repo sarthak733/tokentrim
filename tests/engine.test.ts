@@ -208,18 +208,18 @@ describe("deterministic cost engine", () => {
         id: "line-kimi",
         label: "Kimi batch TODO",
         provider: "hosted_open_weight",
-        modelId: "moonshotai/Kimi-K3",
+        modelId: "moonshotai/Kimi-K3.1-Pro",
         requestsPerMonth: 10_000,
         avgInputTokens: 1_000,
         avgOutputTokens: 500,
         taskType: "code_generation",
-        qualityRequirement: "must_stay_frontier",
+        qualityRequirement: "good_enough_is_fine",
         repeatedPrefixShare: 0,
         batchableShare: 1.0,
       },
       {
-        catalog: pickModels(["moonshotai/Kimi-K3"]),
-        tiers: pickTiers(["moonshotai/Kimi-K3"]),
+        catalog: pickModels(["moonshotai/Kimi-K3.1-Pro"]),
+        tiers: pickTiers(["moonshotai/Kimi-K3.1-Pro"]),
       },
     );
     expect(kimiResult.savings.batchUsd).toBe(0);
@@ -259,7 +259,7 @@ describe("deterministic cost engine", () => {
         avgInputTokens: 1_000,
         avgOutputTokens: 1_000,
         taskType: "code_generation",
-        qualityRequirement: "must_stay_frontier",
+        qualityRequirement: "good_enough_is_fine",
         repeatedPrefixShare: 0,
         batchableShare: 0,
       },
@@ -283,7 +283,7 @@ describe("deterministic cost engine", () => {
         avgInputTokens: 1_000,
         avgOutputTokens: 1_000,
         taskType: "code_generation",
-        qualityRequirement: "must_stay_frontier",
+        qualityRequirement: "good_enough_is_fine",
         repeatedPrefixShare: 0,
         batchableShare: 0,
       },
@@ -414,6 +414,70 @@ describe("deterministic cost engine", () => {
     });
     expect(alreadyOptimal.selectedLever).toBe("none");
     expect(alreadyOptimal.totalLeverSavingsUsd).toBe(0);
+  });
+
+  it("handles must_stay_frontier when current model is now mid without downgrading lower", () => {
+    // Mistral Large 4 (mid, $0.70/$2.10) on code_generation with must_stay_frontier:
+    // - Must NOT downgrade to Mistral Small 4 (mid) or Ministral 3 3B (small).
+    // - Routing is disabled for code_generation on must_stay_frontier.
+    // - topThreeOptions contains ONLY frontier models.
+    const mistralCode = analyzeWorkloadLine({
+      id: "line-mistral-frontier-check",
+      label: "Mistral Large 4 code",
+      provider: "mistral",
+      modelId: "mistral-large-4-0",
+      requestsPerMonth: 100_000,
+      avgInputTokens: 2_000,
+      avgOutputTokens: 1_000,
+      taskType: "code_generation",
+      qualityRequirement: "must_stay_frontier",
+      repeatedPrefixShare: 0,
+      batchableShare: 0,
+    });
+    expect(mistralCode.selectedLever).toBe("none");
+    expect(mistralCode.savings.downgradeUsd).toBe(0);
+    expect(mistralCode.savings.routingUsd).toBe(0);
+    expect(mistralCode.optimisedMonthlyUsd).toBeCloseTo(
+      mistralCode.currentMonthlyUsd,
+      6,
+    );
+    expect(mistralCode.topThreeOptions.length).toBeGreaterThan(0);
+    expect(
+      mistralCode.topThreeOptions.every((opt) => opt.tier === "frontier"),
+    ).toBe(true);
+    expect(mistralCode.notes.join(" ")).toContain("classified as mid tier");
+
+    // DeepSeek-V4-Pro (mid) on agentic_multi_step with must_stay_frontier:
+    // Off-peak baseline ($0.66/$1.98 = $264) is cheaper than GLM-5.3 ($1.26/$3.96),
+    // so engine stays on DeepSeek-V4-Pro, never downgrades lower, and lists frontier options.
+    const deepSeekAgentic = analyzeWorkloadLine({
+      id: "line-ds-frontier-check",
+      label: "DeepSeek V4 Pro agentic",
+      provider: "deepseek",
+      modelId: "deepseek-v4-pro",
+      requestsPerMonth: 100_000,
+      avgInputTokens: 1_000,
+      avgOutputTokens: 1_000,
+      taskType: "agentic_multi_step",
+      qualityRequirement: "must_stay_frontier",
+      repeatedPrefixShare: 0,
+      batchableShare: 0,
+    });
+    expect(deepSeekAgentic.selectedLever).toBe("none");
+    expect(deepSeekAgentic.savings.downgradeUsd).toBe(0);
+    expect(deepSeekAgentic.savings.routingUsd).toBe(0);
+    expect(
+      deepSeekAgentic.topThreeOptions.every((opt) => opt.tier === "frontier"),
+    ).toBe(true);
+    expect(deepSeekAgentic.notes.join(" ")).toContain("classified as mid tier");
+
+    // Verify updated tier placements directly
+    expect(getTierEntry("deepseek-v4-pro")?.tiersByTask.code_generation).toBe("mid");
+    expect(getTierEntry("deepseek-flash")?.tiersByTask.agentic_multi_step).toBe("mid");
+    expect(getTierEntry("moonshotai/Kimi-K3.1-Pro")?.tiersByTask.chat).toBe("mid");
+    expect(getTierEntry("zai-org/GLM-5.3")?.tiersByTask.code_generation).toBe("mid");
+    expect(getTierEntry("zai-org/GLM-5.3")?.tiersByTask.agentic_multi_step).toBe("mid");
+    expect(getTierEntry("mistral-large-4-0")?.tiersByTask.code_generation).toBe("mid");
   });
 
   it("keeps catalog and tier entries in sync and reports Meterline discount separately", () => {

@@ -329,18 +329,18 @@ export const MODEL_PRICING: readonly ModelPricing[] = [
     checkedAt: CHECKED_DATE,
   },
 
-  // --- Together AI (https://docs.together.ai/docs/serverless-models) ---
+  // --- Together AI (https://docs.together.ai/docs/serverless/models) ---
   // Batch 50% discount is TODO (applies only to selected models) -> saving treated as $0.
   {
-    id: "moonshotai/Kimi-K3",
+    id: "moonshotai/Kimi-K3.1-Pro",
     provider: "hosted_open_weight",
     providerLabel: "Together AI",
-    displayName: "Kimi K3",
-    inputPerMillionUsd: 3.0,
-    outputPerMillionUsd: 15.0,
-    cacheReadPerMillionUsd: 0.3,
+    displayName: "Kimi K3.1 Pro",
+    inputPerMillionUsd: 2.0,
+    outputPerMillionUsd: 10.0,
+    cacheReadPerMillionUsd: 0.2,
     batchStacksWithCaching: false,
-    sourceUrl: "https://docs.together.ai/docs/serverless-models",
+    sourceUrl: "https://docs.together.ai/docs/serverless/models",
     checkedAt: CHECKED_DATE,
   },
   {
