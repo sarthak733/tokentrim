@@ -6,6 +6,7 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 - Each model includes its exact API model ID next to its display name.
 - All prices are in **USD per 1M tokens**.
 - Any rate, discount, or eligibility that could not be verified directly from an official provider page is marked **`TODO`** rather than estimated. **Engine rule:** any lever marked **`TODO`** is treated as **$0 savings** until verified.
+- **Engine default caching assumption:** `cacheHitRate = 0.90` (90% of `repeatedPrefixShare` input tokens are cache reads; 10% are cache writes). Shown as an explicit assumption in engine outputs and results.
 
 ---
 
@@ -13,7 +14,7 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 
 - **Flagship** — GPT-6.3 Astra (`gpt-6.3-astra`): input $8.00 / output $40.00 per 1M tokens (short context `<= 272K` input tokens); input $16.00 / output $60.00 per 1M tokens (long context `> 272K`) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
   - Prompt caching: write (30m) $10.00 / write (12h) $20.00 / read $0.40 per 1M tokens (short context); write (30m) $20.00 / write (12h) $40.00 / read $0.80 per 1M tokens (long context) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
-  - Batch API (50% off, up to 24h): input $4.00 / output $20.00 / cached read $0.20 per 1M tokens (short context); input $8.00 / output $30.00 / cached read $0.40 per 1M tokens (long context) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
+  - Batch API (50% off, up to 24h; **officially stacks with prompt caching** — cached input rate is also cut 50%): input $4.00 / output $20.00 / cached read $0.20 per 1M tokens (short context); input $8.00 / output $30.00 / cached read $0.40 per 1M tokens (long context) — https://developers.openai.com/api/docs/pricing and https://developers.openai.com/api/docs/guides/batch — checked 2026-12-23
 - **Mid** — GPT-6.2 Sol (`gpt-6.2-sol`): input $2.00 / output $10.00 per 1M tokens (short context `<= 272K`); input $4.00 / output $15.00 per 1M tokens (long context `> 272K`) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
   - Prompt caching: write (30m) $2.50 / write (12h) $5.00 / read $0.10 per 1M tokens (short context); write (30m) $5.00 / write (12h) $10.00 / read $0.20 per 1M tokens (long context) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
   - Batch API (50% off, up to 24h): input $1.00 / output $5.00 / cached read $0.05 per 1M tokens (short context); input $2.00 / output $7.50 / cached read $0.10 per 1M tokens (long context) — https://developers.openai.com/api/docs/pricing — checked 2026-12-23
@@ -51,7 +52,7 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 
 ## Google (Gemini API)
 
-- **Provider-wide Batch API policy:** Official Gemini API pricing docs specify that the Paid tier **Batch API** offers a **50% cost reduction** compared to standard synchronous rates (24-hour target turnaround). For Gemini 3 and later models, cache and batch discounts can stack (up to 95% total discount on cached input tokens) — https://ai.google.dev/gemini-api/docs/pricing and https://ai.google.dev/gemini-api/docs/batch-api — checked 2026-12-23
+- **Provider-wide Batch API policy:** Official Gemini API pricing docs specify that the Paid tier **Batch API** offers a **50% cost reduction** compared to standard synchronous rates (24-hour target turnaround). For Gemini 3 and later models, **cache and batch discounts officially stack**, capped at a **95% total discount** on cached input tokens (`batchStacksWithCaching = true` only for models with verified Batch support, currently `gemini-4-hydrogen`) — https://ai.google.dev/gemini-api/docs/pricing and https://ai.google.dev/gemini-api/docs/batch-api — checked 2026-12-23
 - **Flagship** — Gemini 4 Carbon (`gemini-4-carbon`): input $4.00 / output $20.00 per 1M tokens (global endpoint; output includes reasoning tokens) — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-23
   - Prompt caching (implicit only, prefixes `>= 4,096` tokens; explicit caching not supported): read $0.20 per 1M tokens (95% discount); write: no additional surcharge or storage fee as of 2026-12-23 (starting **Jan 12, 2027**, cache writes move to 1.25x base input = $5.00 per 1M for a guaranteed 5-minute TTL) — https://ai.google.dev/gemini-api/docs/caching — checked 2026-12-23
   - Batch API: TODO — provider-wide 50% discount is documented above, but exact per-model `gemini-4-carbon` Batch table availability/row was not directly verified (advanced/preview models can have feature limits); **engine treats `gemini-4-carbon` batch saving as $0 until verified** — https://ai.google.dev/gemini-api/docs/pricing — checked 2026-12-23
@@ -92,7 +93,10 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
 ## DeepSeek
 
 - **Catalog note:** DeepSeek's official **Models & Pricing** page lists **only two public chat/reasoning API models**: `deepseek-v4-pro` and `deepseek-flash` — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-23. No third active public model exists on the official page; TokenTrim does **not** invent a third tier. Legacy identifiers (`deepseek-v4-flash`, `deepseek-v4-flash-vision-exp`) are accepted aliases auto-routed to `DeepSeek-V4.1-Flash-1214` (not separate models).
-- **Engine baseline rule (Peak vs. Off-Peak):** DeepSeek charges peak rates during 01:00–04:00 and 06:00–10:00 UTC Monday–Friday (excluding Chinese public holidays), and off-peak rates (50% lower) at all other times. **The engine will use PEAK prices so savings are not overstated.**
+- **Engine baseline rule (Peak vs. Off-Peak):** Peak hours apply **Monday to Friday only** (`01:00–04:00` and `06:00–10:00` UTC, excluding Chinese public holidays); weekends and all other hours are off-peak (50% lower).
+  - **Current model = DeepSeek** (switching away): engine uses **off-peak** prices for the baseline so savings are not overstated.
+  - **Recommended target = DeepSeek** (switching in): engine uses **peak** prices for the target so savings are not overstated.
+  - **Staying on the same DeepSeek model** (current === target): engine uses **one price set (off-peak)** for both baseline and optimised so caching savings are not overstated. **Note:** spend may be understated for peak-hour traffic.
 - **Flagship** — DeepSeek-V4-Pro (`deepseek-v4-pro`, backed by `DeepSeek-V4-Pro-0813`):
   - Standard / cache miss: **peak input $1.32 / output $3.96 per 1M tokens** (off-peak: input $0.66 / output $1.98 per 1M tokens) — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-23
   - Prompt caching (automatic context caching, cache hit): **peak read $0.044 per 1M tokens** (off-peak: $0.022 per 1M tokens); no separate cache-write surcharge documented — https://api-docs.deepseek.com/quick_start/pricing — checked 2026-12-23
@@ -139,5 +143,6 @@ Official per-1M-token pricing verified on **2026-12-23** for TokenTrim's six sup
   - **Context-length tiers:** OpenAI (`> 272K` input) and Anthropic Haiku 5.5 (`> 100K` input).
   - **Cache write TTLs:** OpenAI (30m vs. 12h) and Anthropic (5m vs. 1h).
   - **Cache storage fee:** Google `gemini-3.5-flash-lite` ($1.00 / 1M tokens / hour).
-  - **Peak vs. off-peak scheduling:** DeepSeek — **use peak prices** (`deepseek-v4-pro`: $1.32/$3.96/$0.044 hit; `deepseek-flash`: $0.30/$1.20/$0.006 hit) so savings are not overstated; no native Batch API.
+  - **Peak vs. off-peak scheduling:** DeepSeek — peak applies Monday to Friday only (`01:00–04:00` and `06:00–10:00` UTC, excl. Chinese public holidays). Engine uses **off-peak** when leaving DeepSeek, **peak** when switching to DeepSeek, and **off-peak for both** when staying on the same DeepSeek model (note: spend may be understated for peak-hour traffic). No native Batch API.
+  - **Batch + caching stackability (`batchStacksWithCaching`):** `true` only where an official page explicitly confirms stacking — OpenAI (`https://developers.openai.com/api/docs/pricing`, `https://developers.openai.com/api/docs/guides/batch`), Anthropic (`https://platform.claude.com/docs/en/about-claude/pricing`), and Google `gemini-4-hydrogen` (`https://ai.google.dev/gemini-api/docs/pricing`, `https://ai.google.dev/gemini-api/docs/batch-api`, capped at 95% off base input). `false` for Mistral (`TODO`), DeepSeek (no Batch API), Together AI (`TODO`), and Google models with unverified Batch rows.
   - **Regional surcharges:** Anthropic US-only (`1.1x`), Mistral regional (`1.1x`), Together AI US-only (`1.25x`).

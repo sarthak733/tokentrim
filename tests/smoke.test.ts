@@ -9,9 +9,9 @@ describe("project setup smoke test", () => {
     expect(APP_CONFIG.slug).toBe("tokentrim");
   });
 
-  it("keeps cost engine deterministic-only placeholder", () => {
+  it("keeps cost engine deterministic-only", () => {
     expect(getEngineStatus()).toEqual({
-      implemented: false,
+      implemented: true,
       deterministicOnly: true,
     });
   });
