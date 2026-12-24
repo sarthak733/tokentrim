@@ -7,7 +7,14 @@
 
 ## Day 2 — 2026-12-23
 **Hours worked:** 2
-**Shipped today:** Scaffolded TokenTrim (Next.js 16, strict TypeScript, Tailwind CSS v4, Vitest, ESLint, GitHub Actions CI in `3207c41`). Verified official pricing for 6 providers (OpenAI, Anthropic, Google, Mistral AI, DeepSeek, Together AI) with exact API model IDs, caching/batch rules, and `TODO` markers for unverified levers in `PRICING_SOURCES.md` (`0f806a3`). Implemented `lib/pricing.ts`, `lib/tiers.ts`, and pure deterministic `lib/engine.ts` with non-double-counting lever order (downgrade OR routing, caching with write/storage costs, stackable-only batch, separate 20% Meterline commitment), long-context thresholds, DeepSeek peak/off-peak asymmetry, and 13 passing tests (`87962c1`, `6928bee`). Audited every URL in `MODEL_TIERS.md` directly over HTTP (`200 OK`), replaced `moonshotai/Kimi-K3` with `moonshotai/Kimi-K3.1-Pro`, and re-tiered `deepseek-v4-pro`, `deepseek-flash`, `mistral-large-4-0`, and `zai-org/GLM-5.3` using live Artificial Analysis and Hugging Face benchmark evidence (`c2a8c6d`).
-**Learned:** Opening every cited URL directly caught real issues that search summaries missed — `docs.together.ai/docs/serverless-models` returned a 308 redirect, `mistral.ai/pricing` omitted Mistral Small 4 and Ministral 3, `Qwen/Qwen3.5-9B` has no cached-input price (`-`), and live Artificial Analysis benchmarks showed `DeepSeek-V4.1-Flash-1214` outperforming `DeepSeek-V4-Pro-0813` and `Kimi-K3.1-Pro` outperforming `GLM-5.3` across shared coding/agentic suites.
-**Stuck on:** Some provider docs do not publish per-model Batch API rows (Google `gemini-4-carbon`, `gemini-3.5-flash-lite`; Together AI discount tier) or Mistral Small 4 / Ministral 3 cached-input pricing and cache+batch stackability. Kept all unverified levers as `TODO` so the engine treats those savings as `$0` rather than guessing.
-**Tomorrow:** Build the workload input form (persisted across reloads) and the plain-English intake endpoint with Zod schema validation, graceful fallback, and bounded daily spend cap.
+**Shipped today:** Project setup with CI, pricing sources for 6 providers, model tiers and a deterministic cost engine (13 tests passing). Used Antigravity for code and research, and Claude for planning and review.
+**Learned:** A "flagship" model is not always frontier tier; benchmark data made me move several models to mid. Caching must be calculated on the recommended model, not the replaced one, or savings get overstated.
+**Stuck on:** npm install failed on a network reset, and the latest TypeScript conflicted with the Next.js ESLint config. Some batch and caching prices could not be verified, so the engine counts them as zero.
+**Tomorrow:** Workload form that survives reload, and the results page.
+
+## Day 3 — 2026-12-24
+**Hours worked:** 1.25
+**Shipped today:** A multi-line workload form that survives page reloads, and a results page with a savings chart, per-workload breakdown and top 3 model options. Improved the wording for small savings and model trade-offs. Used Antigravity (Gemini) for code and Claude for review.
+**Learned:** A model's name does not tell its quality tier. After checking benchmarks, both Mistral Large 4 and Mistral Small 4 moved to the small tier. UI wording matters too: saving $45 on a $65 bill should not be called "already efficient".
+**Stuck on:** Mistral Small 4 has no current Intelligence Index score, so its tier is a judgment call. I have not logged any customer conversation yet.
+**Tomorrow:** Plain-English AI intake, database, email capture, rate limiting and a daily spend cap.
