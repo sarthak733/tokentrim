@@ -126,18 +126,18 @@ export const MODEL_TIERS: readonly ModelTierEntry[] = [
   // Mistral AI
   {
     modelId: "mistral-large-4-0",
-    tiersByTask: uniformTiers("mid"),
-    sourceUrl: "https://artificialanalysis.ai/leaderboards/models",
+    tiersByTask: uniformTiers("small"),
+    sourceUrl: "https://artificialanalysis.ai/models/mistral-large-4",
   },
   {
     modelId: "mistral-small-4-0-26-03",
-    tiersByTask: uniformTiers("mid"),
-    sourceUrl: "https://docs.mistral.ai/models/mistral-small-4-0-26-03",
+    tiersByTask: uniformTiers("small"),
+    sourceUrl: "https://artificialanalysis.ai/models/mistral-small-4",
   },
   {
     modelId: "ministral-3b-2512",
     tiersByTask: uniformTiers("small"),
-    sourceUrl: "https://docs.mistral.ai/models/ministral-3-3b-25-12",
+    sourceUrl: "https://artificialanalysis.ai/models/ministral-3-3b",
   },
 
   // DeepSeek

@@ -445,10 +445,10 @@ describe("deterministic cost engine", () => {
     expect(
       mistralCode.topThreeOptions.every((opt) => opt.tier === "frontier"),
     ).toBe(true);
-    expect(mistralCode.notes.join(" ")).toContain("classified as mid tier");
+    expect(mistralCode.notes.join(" ")).toContain("classified as small tier");
 
     // DeepSeek-V4-Pro (mid) on agentic_multi_step with must_stay_frontier:
-    // Off-peak baseline ($0.66/$1.98 = $264) is cheaper than GLM-5.3 ($1.26/$3.96),
+    // Off-peak baseline ($0.66/$1.98 = $264) is cheaper than frontier models,
     // so engine stays on DeepSeek-V4-Pro, never downgrades lower, and lists frontier options.
     const deepSeekAgentic = analyzeWorkloadLine({
       id: "line-ds-frontier-check",
@@ -477,7 +477,8 @@ describe("deterministic cost engine", () => {
     expect(getTierEntry("moonshotai/Kimi-K3.1-Pro")?.tiersByTask.chat).toBe("mid");
     expect(getTierEntry("zai-org/GLM-5.3")?.tiersByTask.code_generation).toBe("mid");
     expect(getTierEntry("zai-org/GLM-5.3")?.tiersByTask.agentic_multi_step).toBe("mid");
-    expect(getTierEntry("mistral-large-4-0")?.tiersByTask.code_generation).toBe("mid");
+    expect(getTierEntry("mistral-large-4-0")?.tiersByTask.code_generation).toBe("small");
+    expect(getTierEntry("mistral-small-4-0-26-03")?.tiersByTask.code_generation).toBe("small");
   });
 
   it("keeps catalog and tier entries in sync and reports Meterline discount separately", () => {

@@ -620,8 +620,15 @@ function buildReason(params: {
   const extrasText =
     extras.length > 0 ? ` Plus ${extras.join(" and ")} on the target setup.` : "";
 
+  const requirementPhrase =
+    qualityRequirement === "must_stay_frontier"
+      ? "your 'must stay frontier' requirement"
+      : qualityRequirement === "good_enough_is_fine"
+        ? "your 'good enough' requirement"
+        : "your 'cheapest that works' requirement";
+
   if (selectedLever === "downgrade") {
-    return `Switch from ${currentModel.displayName} to ${targetModel.displayName}, the cheapest model meeting the ${qualityRequirement.replaceAll("_", " ")} tier for ${taskType.replaceAll("_", " ")}.${extrasText}`;
+    return `Switch from ${currentModel.displayName} to ${targetModel.displayName}, the cheapest model that meets ${requirementPhrase} for ${taskType.replaceAll("_", " ")}.${extrasText}`;
   }
 
   if (selectedLever === "routing" && chosenEasyModel) {

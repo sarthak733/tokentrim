@@ -1,28 +1,55 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #fafaf7;
+  --surface: #ffffff;
   --foreground: #0f172a;
-  --muted: #f1f5f9;
+  --muted: #f1f2ed;
   --muted-foreground: #475569;
-  --border: #e2e8f0;
+  --border: #e2e4dd;
   --primary: #0f172a;
   --primary-foreground: #f8fafc;
+  --savings: #0b6e55;
+  --savings-soft: #e9f5f0;
+  --savings-border: #b6dfd0;
+  --warning: #92400e;
+  --warning-soft: #fef7e6;
+  --warning-border: #f2d594;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-savings: var(--savings);
+  --color-savings-soft: var(--savings-soft);
+  --color-savings-border: var(--savings-border);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-border: var(--warning-border);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
