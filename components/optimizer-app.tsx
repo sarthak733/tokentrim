@@ -336,7 +336,11 @@ export function OptimizerApp({ aiEnabled = false }: { aiEnabled?: boolean }) {
             {APP_CONFIG.name} — built for {APP_CONFIG.parentBrand}. Pricing
             verified 2026-12-23.
           </p>
-          <p>No login required. Inputs stay in your browser localStorage.</p>
+          <p>
+            No login required. Form inputs are saved in your browser. AI intake
+            text is sent to Google Gemini, and saved reports are stored on our
+            server.
+          </p>
         </div>
       </footer>
     </div>
