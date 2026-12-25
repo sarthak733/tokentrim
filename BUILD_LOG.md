@@ -18,3 +18,10 @@
 **Learned:** A model's name does not tell its quality tier. After checking benchmarks, both Mistral Large 4 and Mistral Small 4 moved to the small tier. UI wording matters too: saving $45 on a $65 bill should not be called "already efficient".
 **Stuck on:** Mistral Small 4 has no current Intelligence Index score, so its tier is a judgment call. I have not logged any customer conversation yet.
 **Tomorrow:** Plain-English AI intake, database, email capture, rate limiting and a daily spend cap.
+
+## Day 4 — 2026-12-25
+**Hours worked:** 2.35
+**Shipped today:** Plain-English AI intake with a review step, lead capture with Supabase and Resend, a basic public report page, rate limits and a daily LLM spend cap. Added a price-drop signup and a Meterline call request. Used Antigravity (Gemini) for code and Claude for planning and review.
+**Learned:** A complex Gemini responseSchema can fail with HTTP 400 ("too many states"), so I simplified it and kept the strict checks in Zod. Mocked tests passed while live testing still found wrong inferred flags and a note on the wrong workload line.
+**Stuck on:** The intake's clause-splitting rules may fail on differently worded input. I have not logged any customer conversation yet.
+**Tomorrow:** Deploy check, Open Graph image, Lighthouse, documentation and customer conversations.

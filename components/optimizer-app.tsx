@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { ArrowDown } from "lucide-react";
+import { IntakePanel } from "@/components/intake-panel";
+import { LeadCaptureCard } from "@/components/lead-capture-card";
 import { ResultsView } from "@/components/results-view";
 import {
   WorkloadForm,
@@ -18,7 +20,7 @@ import {
   type WorkloadLineDraft,
 } from "@/lib/defaults";
 import { analyzeWorkload } from "@/lib/engine";
-import { workloadSchema } from "@/lib/schema";
+import { workloadSchema, type LeadIntent } from "@/lib/schema";
 import {
   WORKLOAD_STORAGE_KEY,
   clearWorkloadDraft,
@@ -89,7 +91,7 @@ function resetPersistedDraft(): void {
   notifyDraftListeners();
 }
 
-export function OptimizerApp() {
+export function OptimizerApp({ aiEnabled = false }: { aiEnabled?: boolean }) {
   // Hydration-safe external store: SSR always receives SERVER_DRAFT_SNAPSHOT,
   // then client smoothly switches to localStorage after hydration without setState-in-effect.
   const draftState = React.useSyncExternalStore(
@@ -98,6 +100,19 @@ export function OptimizerApp() {
     getServerDraftSnapshot,
   );
   const { lines, isExample } = draftState;
+  const [selectedLeadIntent, setSelectedLeadIntent] =
+    React.useState<LeadIntent>("report_email");
+
+  function handleSelectLeadIntent(intent: LeadIntent) {
+    setSelectedLeadIntent(intent);
+    if (typeof document !== "undefined") {
+      const el = document.getElementById("save-report");
+      el?.scrollIntoView({ behavior: "smooth" });
+      window.setTimeout(() => {
+        document.getElementById("lead-email")?.focus({ preventScroll: true });
+      }, 250);
+    }
+  }
 
   const parsed = React.useMemo(
     () => workloadSchema.safeParse(draftsToWorkloadInput(lines)),
@@ -151,6 +166,16 @@ export function OptimizerApp() {
 
   function handleResetExample() {
     resetPersistedDraft();
+  }
+
+  function handleConfirmIntakeLines(confirmedLines: WorkloadLineDraft[]) {
+    setPersistedDraft({
+      isExample: false,
+      lines: confirmedLines,
+    });
+    if (typeof document !== "undefined") {
+      document.getElementById("results")?.scrollIntoView({ behavior: "smooth" });
+    }
   }
 
   return (
@@ -250,6 +275,12 @@ export function OptimizerApp() {
           )}
         </section>
 
+        {/* Plain-English AI Intake (optional; calculates nothing until confirmed) */}
+        <IntakePanel
+          aiEnabled={aiEnabled}
+          onConfirmLines={handleConfirmIntakeLines}
+        />
+
         {/* Workload Form */}
         <WorkloadForm
           lines={lines}
@@ -264,11 +295,21 @@ export function OptimizerApp() {
 
         {/* Full Results (hidden with neutral prompt when blank/invalid) */}
         {result && parsed.success ? (
-          <ResultsView
-            result={result}
-            workloadLines={parsed.data.lines}
-            isExample={isExample}
-          />
+          <>
+            <ResultsView
+              result={result}
+              workloadLines={parsed.data.lines}
+              isExample={isExample}
+              onSelectLeadIntent={handleSelectLeadIntent}
+            />
+            {!isExample && (
+              <LeadCaptureCard
+                workload={parsed.data}
+                selectedIntent={selectedLeadIntent}
+                onIntentChange={setSelectedLeadIntent}
+              />
+            )}
+          </>
         ) : (
           <section
             id="results"
