@@ -72,33 +72,47 @@ Extract structured LLM workload lines from the description below:
 
 ## Output Schema (Gemini `responseSchema` + Zod)
 
-Gemini enforces the OpenAPI schema (`GEMINI_INTAKE_RESPONSE_SCHEMA` in [`lib/server/gemini-intake.ts`](lib/server/gemini-intake.ts)) and the server **re-validates strictly** with Zod (`intakeResponseSchema` in [`lib/schema.ts`](lib/schema.ts)):
+Gemini enforces the compact OpenAPI schema (`GEMINI_INTAKE_RESPONSE_SCHEMA` in [`lib/server/gemini-intake.ts`](lib/server/gemini-intake.ts)), and the server **re-validates strictly** with Zod (`intakeResponseSchema` in [`lib/schema.ts`](lib/schema.ts)):
 
 ```json
 {
   "lines": [
     {
-      "label": "string (1..120 chars)",
-      "provider": "string (exact ProviderId enum from MODEL_PRICING)",
-      "modelId": "string (exact model id enum from MODEL_PRICING; must match provider)",
-      "requestsPerMonth": "integer (1..1,000,000,000)",
-      "avgInputTokens": "integer (1..2,000,000)",
-      "avgOutputTokens": "integer (1..2,000,000)",
-      "taskType": "chat | classification_extraction | summarisation | code_generation | rag_qa | agentic_multi_step",
-      "qualityRequirement": "must_stay_frontier | good_enough_is_fine | cheapest_that_works",
-      "repeatedPrefixShare": "number (0..1)",
-      "batchableShare": "number (0..1)",
-      "inferredFields": "string[] (subset of the 10 line field names)",
-      "volumeNote": "string (per-line request-volume/timeframe note, or \"\" if none; max 240 chars)"
+      "label": "STRING (Zod: 1..120 chars)",
+      "provider": "STRING (no Gemini enum; Zod checks exact ProviderId from MODEL_PRICING)",
+      "modelId": "STRING (no Gemini enum; Zod checks exact model id from MODEL_PRICING and matching provider)",
+      "requestsPerMonth": "INTEGER (Zod: 1..1,000,000,000)",
+      "avgInputTokens": "INTEGER (Zod: 1..2,000,000)",
+      "avgOutputTokens": "INTEGER (Zod: 1..2,000,000)",
+      "taskType": "STRING enum: chat | classification_extraction | summarisation | code_generation | rag_qa | agentic_multi_step",
+      "qualityRequirement": "STRING enum: must_stay_frontier | good_enough_is_fine | cheapest_that_works",
+      "repeatedPrefixShare": "NUMBER (Zod: 0..1)",
+      "batchableShare": "NUMBER (Zod: 0..1)",
+      "inferredFields": "ARRAY<STRING> (no Gemini enum; Zod checks subset of the 10 line field names, max 10)",
+      "volumeNote": "STRING (Zod: per-line request-volume/timeframe note, defaults to \"\", max 240 chars)"
     }
   ],
-  "notes": "string[] (0..5 items, max 300 chars each)"
+  "notes": "ARRAY<STRING> (Zod: 0..5 items, max 300 chars each)"
 }
 ```
 
 Both `intakeLineSchema` and `intakeResponseSchema` use `.strict()` and a `.superRefine()` check confirming:
 1. `modelId` exists in `MODEL_PRICING`.
 2. `provider` matches that model's actual `provider`.
+
+---
+
+## Deterministic Post-Validation Safeguards
+
+After `JSON.parse` and Zod validation succeed, [`lib/server/gemini-intake.ts`](lib/server/gemini-intake.ts) runs two deterministic post-processing functions before returning staged lines to the user:
+
+1. **`enforceInferredModelFlags(data, description)`:** Forces `modelId` into `inferredFields` whenever the user's description does not contain the exact catalog `modelId` or `displayName` (keeping version digits exact). For multi-line workloads that resolve to the same `modelId`, each exact mention in the text can clear at most one line (matched by clause when possible), preventing one line's exact model name from clearing another line's `Inferred` badge.
+2. **`enforceQualityAndVolumeRules(data, clauses)`:**
+   - **Explicit exact monthly volume** (e.g. `"40k chats a month"` without approximate words like `"about"`): removes `requestsPerMonth` from `inferredFields` and clears `volumeNote`.
+   - **Ambiguous nightly/daily cadence** (e.g. `"nightly job that tags 200k tickets"` with no explicit `"per night"` or `"per month"`): sets `requestsPerMonth` to `baseCount × 30`, marks `requestsPerMonth` in `inferredFields`, and ensures `volumeNote` states the assumed monthly conversion and how to change it back to the monthly total.
+   - **Unstated quality requirement:** if the matched clause contains no explicit quality phrase, forces `qualityRequirement` to `good_enough_is_fine` and marks `qualityRequirement` in `inferredFields` (never infers `must_stay_frontier` just because the current model is frontier).
+
+Additionally, the Gemini request passes the API key via the `x-goog-api-key` header and skips any candidate part with `thought: true` when extracting JSON text.
 
 ---
 
