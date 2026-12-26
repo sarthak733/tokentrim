@@ -4,52 +4,11 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { ResultsView } from "@/components/results-view";
 import { APP_CONFIG } from "@/lib/config";
-import type { WorkloadOptimizationResult } from "@/lib/engine";
-import { anonymizeForPublicReport } from "@/lib/public-report";
-import { workloadSchema } from "@/lib/schema";
-import { getSupabaseAdmin } from "@/lib/server/supabase";
+import { buildPublicReportMetadata } from "@/lib/public-report-og";
+import { getServerEnv } from "@/lib/server/env";
+import { fetchPublicReport } from "@/lib/server/public-report-loader";
 
 export const dynamic = "force-dynamic";
-
-interface PublicReportRow {
-  id: string;
-  workload_json: unknown;
-  results_json: unknown;
-  pricing_checked_date: string;
-  created_at: string;
-}
-
-async function fetchPublicReport(id: string): Promise<{
-  row: PublicReportRow;
-  publicData: ReturnType<typeof anonymizeForPublicReport>;
-} | null> {
-  if (!/^[A-Za-z0-9_-]{8,32}$/.test(id)) {
-    return null;
-  }
-
-  const supabase = getSupabaseAdmin();
-  if (!supabase) return null;
-
-  // Query ONLY the public `reports` table — never `leads`.
-  const { data, error } = await supabase
-    .from("reports")
-    .select("id, workload_json, results_json, pricing_checked_date, created_at")
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error || !data) return null;
-
-  const parsedWorkload = workloadSchema.safeParse(data.workload_json);
-  if (!parsedWorkload.success) return null;
-
-  // Defense in depth: re-anonymize on read so labels are always "Workload 1", "Workload 2", ...
-  const publicData = anonymizeForPublicReport(
-    parsedWorkload.data,
-    data.results_json as WorkloadOptimizationResult,
-  );
-
-  return { row: data as PublicReportRow, publicData };
-}
 
 export async function generateMetadata({
   params,
@@ -58,16 +17,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const loaded = await fetchPublicReport(id);
-  if (!loaded) {
-    return {
-      title: `Report not found — ${APP_CONFIG.name}`,
-    };
-  }
-  return {
-    title: `Saved LLM cost report — ${APP_CONFIG.name}`,
-    description:
-      "Anonymized LLM cost optimization report with deterministic pricing math.",
-  };
+  return buildPublicReportMetadata({
+    id,
+    siteUrl: getServerEnv().siteUrl,
+    result: loaded ? loaded.publicData.result : null,
+  });
 }
 
 export default async function PublicReportPage({
