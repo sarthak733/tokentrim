@@ -1,17 +1,25 @@
 "use client";
 
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  Cell,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
-import { formatExactUsd, formatUsd } from "@/lib/defaults";
+import dynamic from "next/dynamic";
+import { formatExactUsd } from "@/lib/defaults";
 import type { LeverSavingsBreakdown } from "@/lib/engine";
+import type { SavingsChartDatum } from "@/components/savings-bar-chart";
+
+const SavingsBarChart = dynamic(
+  () =>
+    import("@/components/savings-bar-chart").then((mod) => mod.SavingsBarChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="flex h-60 w-full items-center justify-center rounded-lg border border-dashed border-border bg-muted/30 text-xs text-muted-foreground"
+        aria-hidden="true"
+      >
+        Loading chart…
+      </div>
+    ),
+  },
+);
 
 interface SavingsChartProps {
   savingsByLever: LeverSavingsBreakdown;
@@ -29,7 +37,7 @@ const LEVER_META: Array<{
 ];
 
 export function SavingsChart({ savingsByLever }: SavingsChartProps) {
-  const data = LEVER_META.map((item) => ({
+  const data: SavingsChartDatum[] = LEVER_META.map((item) => ({
     label: item.label,
     amount: savingsByLever[item.key],
     color: item.color,
@@ -55,53 +63,7 @@ export function SavingsChart({ savingsByLever }: SavingsChartProps) {
           role="img"
           aria-label="Horizontal bar chart comparing monthly savings from model downgrade, prompt caching, batch pricing, and request routing."
         >
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart
-              data={data}
-              layout="vertical"
-              margin={{ top: 4, right: 20, bottom: 4, left: 16 }}
-            >
-              <CartesianGrid
-                strokeDasharray="3 3"
-                horizontal={false}
-                stroke="#e2e4dd"
-              />
-              <XAxis
-                type="number"
-                tickFormatter={(value: number) => formatUsd(value)}
-                tick={{ fontSize: 12, fill: "#475569" }}
-                axisLine={{ stroke: "#e2e4dd" }}
-                tickLine={false}
-              />
-              <YAxis
-                type="category"
-                dataKey="label"
-                width={122}
-                tick={{ fontSize: 12, fill: "#0f172a" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                cursor={{ fill: "#f1f2ed" }}
-                formatter={(value) => [
-                  formatExactUsd(Number(value ?? 0)),
-                  "Monthly saving",
-                ]}
-                contentStyle={{
-                  borderRadius: "8px",
-                  border: "1px solid #e2e4dd",
-                  backgroundColor: "#ffffff",
-                  fontSize: "12px",
-                  color: "#0f172a",
-                }}
-              />
-              <Bar dataKey="amount" radius={[0, 6, 6, 0]} maxBarSize={28}>
-                {data.map((entry) => (
-                  <Cell key={entry.label} fill={entry.color} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+          <SavingsBarChart data={data} />
         </div>
       ) : (
         <div className="flex h-44 items-center justify-center rounded-lg border border-dashed border-border bg-muted/40 px-4 text-center text-sm text-muted-foreground">
