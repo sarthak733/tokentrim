@@ -77,50 +77,56 @@ export function ResultsView({
       </div>
 
       {/* Headline Metrics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-border bg-surface p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Current monthly spend
-          </p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
-            {formatUsd(result.currentMonthlyUsd)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            List-price baseline ({formatExactUsd(result.currentMonthlyUsd)}/mo)
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-border bg-surface p-5">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            Optimised monthly spend
-          </p>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
-            {formatUsd(result.optimisedMonthlyUsd)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Saving {formatExactUsd(result.totalLeverSavingsUsd)}/mo before
-            Meterline
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-savings-border bg-savings-soft p-5">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-medium uppercase tracking-wide text-savings">
-              Annual savings
+      <div className="space-y-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-border bg-surface p-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Current monthly spend
             </p>
-            {isExample && (
-              <span className="rounded-full border border-warning-border bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning">
-                Example
-              </span>
-            )}
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+              {formatUsd(result.currentMonthlyUsd)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              List-price baseline ({formatExactUsd(result.currentMonthlyUsd)}/mo)
+            </p>
           </div>
-          <p className="mt-2 text-3xl font-semibold tracking-tight text-savings tabular-nums">
-            {formatUsd(result.annualSavingsUsd)}
-          </p>
-          <p className="mt-1 text-xs text-savings/90">
-            Lever savings × 12 (excludes Meterline 20%)
-          </p>
+
+          <div className="rounded-xl border border-border bg-surface p-5">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              Optimised monthly spend
+            </p>
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-foreground tabular-nums">
+              {formatUsd(result.optimisedMonthlyUsd)}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Saving {formatExactUsd(result.totalLeverSavingsUsd)}/mo before
+              Meterline
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-savings-border bg-savings-soft p-5">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium uppercase tracking-wide text-savings">
+                Annual savings
+              </p>
+              {isExample && (
+                <span className="rounded-full border border-warning-border bg-warning-soft px-2 py-0.5 text-[11px] font-medium text-warning">
+                  Example
+                </span>
+              )}
+            </div>
+            <p className="mt-2 text-3xl font-semibold tracking-tight text-savings tabular-nums">
+              {formatUsd(result.annualSavingsUsd)}
+            </p>
+            <p className="mt-1 text-xs text-savings/90">
+              Lever savings × 12 (excludes Meterline 20%)
+            </p>
+          </div>
         </div>
+        <p className="text-xs leading-relaxed text-muted-foreground">
+          Estimates are for pay-per-token API usage, not ChatGPT or Codex
+          subscriptions.
+        </p>
       </div>
 
       {/* Verdict Banner — strictly hidden while showing example data */}
