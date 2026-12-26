@@ -6,7 +6,7 @@ None of the three people below reported paying for LLM API usage. They use compa
 
 - **Call:** 25 December 2026, about 10 minutes
 - **Relationship:** my colleague
-- **Company stage:** [fill]
+- **Company stage:** Established private limited company (software and IT services), Bareilly
 - **LLM spend:** ₹0 on APIs. His company pays for ChatGPT Plus (₹1,999 per month).
 - **API experience:** personal projects only, on free APIs
 - **Usage:** Codex, for frontend and backend work
