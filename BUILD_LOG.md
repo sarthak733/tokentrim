@@ -25,3 +25,17 @@
 **Learned:** A complex Gemini responseSchema can fail with HTTP 400 ("too many states"), so I simplified it and kept the strict checks in Zod. Mocked tests passed while live testing still found wrong inferred flags and a note on the wrong workload line.
 **Stuck on:** The intake's clause-splitting rules may fail on differently worded input. I have not logged any customer conversation yet.
 **Tomorrow:** Deploy check, Open Graph image, Lighthouse, documentation and customer conversations.
+
+## Day 5 — 2026-12-26
+**Hours worked:** 3.5
+**Shipped today:** Added a note that estimates apply to pay-per-token API usage, wrote up customer conversations, and added a dynamic Open Graph image and social metadata for public reports.
+**Learned:** The people I spoke to use subscriptions or bundled plans, not pay-per-token APIs, so they feel cost as usage limits.
+**Stuck on:** Documentation was still pending at the end of the day. This entry was written on 27 December.
+**Tomorrow:** Documentation, performance, demo video and submission.
+
+## Day 6 — 2026-12-27
+**Hours worked:** 1.6
+**Shipped today:** Added the required documentation and retrospective, lazy-loaded the savings chart (mobile Lighthouse Performance 82 to 85, Accessibility 100, Best Practices 96), hid the edit link on public reports, and recorded the demo video.
+**Learned:** A chart below the fold was about a third of the initial JavaScript.
+**Stuck on:** Performance only just meets the target and can vary between runs.
+**Tomorrow:** Submit and collect feedback from people who pay for LLM APIs.

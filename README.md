@@ -8,11 +8,19 @@ TokenTrim is a free LLM cost optimizer built for Meterline (a fictional company 
 
 ## Screenshots & Demo Video
 
-- **[TODO]** Screenshot 1: Home page with example summary and plain-English AI intake
-- **[TODO]** Screenshot 2: Staged AI extraction review showing `Inferred` badges and per-line volume notes
-- **[TODO]** Screenshot 3: Results breakdown, savings-by-lever chart, and top-3 model options
-- **[TODO]** Screenshot 4: Shared public report (`/r/[id]`) and Open Graph preview image
-- **[TODO]** Demo video link
+Demo video: https://youtu.be/22n74JwgMuA
+
+### Home page with example summary and plain-English AI intake
+![Home page with example summary and plain-English AI intake](docs/screenshots/home.png)
+
+### Staged AI extraction review showing `Inferred` badges and per-line volume notes
+![Staged AI extraction review showing Inferred badges and per-line volume notes](docs/screenshots/intake-review.png)
+
+### Results breakdown, savings-by-lever chart, and top-3 model options
+![Results breakdown, savings-by-lever chart, and top-3 model options](docs/screenshots/results.png)
+
+### Shared public report (`/r/[id]`) and Open Graph preview image
+![Shared public report (/r/[id]) and Open Graph preview image](docs/screenshots/public-report.png)
 
 ## What's Implemented
 
