@@ -68,12 +68,14 @@ export function ResultsView({
             </span>
           )}
         </div>
-        <a
-          href="#workload"
-          className="text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
-        >
-          Edit workload ↑
-        </a>
+        {!isPublicView && (
+          <a
+            href="#workload"
+            className="text-sm font-medium text-muted-foreground underline decoration-border underline-offset-4 transition-colors hover:text-foreground"
+          >
+            Edit workload ↑
+          </a>
+        )}
       </div>
 
       {/* Headline Metrics */}
